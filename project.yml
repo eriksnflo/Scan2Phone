@@ -1,0 +1,29 @@
+# XcodeGen-Konfiguration: erzeugt das Xcode-Projekt automatisch in GitHub Actions.
+name: Code128Scanner
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  Code128Scanner:
+    type: application
+    platform: iOS
+    sources: [iOS]
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Code128 Scanner
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: Zum Scannen von Barcodes
+        NSLocalNetworkUsageDescription: Zum Senden der Codes an den PC
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSAllowsArbitraryLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.code128scanner
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
