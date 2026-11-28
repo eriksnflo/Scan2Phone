@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Code 128 Scanner</title>
+<style>
+  body { margin:0; font-family:-apple-system, sans-serif; background:#111; color:#eee; }
+  #cam { position:relative; height:45vh; background:#000; }
+  video { width:100%; height:100%; object-fit:cover; }
+  #frame { position:absolute; inset:0; margin:auto; width:80%; height:110px; border:3px solid #3c3; border-radius:12px; }
+  #status { padding:10px 14px; font-size:14px; color:#aaa; }
+  ul { list-style:none; margin:0; padding:0 14px; }
+  li { padding:8px 0; border-bottom:1px solid #333; font-family:monospace; font-size:17px; display:flex; justify-content:space-between; }
+  .ok::after { content:"✓"; color:#3c3; } .err::after { content:"⚠"; color:orange; }
+</style>
+</head>
+<body>
+<div id="cam"><video id="video" playsinline muted></video><div id="frame"></div></div>
+<div id="status">Starte Kamera …</div>
+<ul id="list"></ul>
+
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script>
+const token = new URLSearchParams(location.search).get("t") || "";
+const statusEl = document.getElementById("status");
+const list = document.getElementById("list");
+let lastCode = "", lastTime = 0;
+let audioCtx;
+
+function beep() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(); o.frequency.value = 1800;
+    o.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.12);
+  } catch (e) {}
+}
+
+async function send(code) {
+  const li = document.createElement("li");
+  li.textContent = code;
+  list.prepend(li);
+  try {
+    const r = await fetch("/scan", { method:"POST", headers:{ "X-Token": token }, body: code });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    li.className = "ok"; statusEl.textContent = "Gesendet: " + code;
+  } catch (e) {
+    li.className = "err"; statusEl.textContent = "Fehler: " + e.message;
+  }
+}
+
+function onResult(result) {
+  const code = result.getText();
+  const now = Date.now();
+  if (code === lastCode && now - lastTime < 2000) { lastTime = now; return; }
+  lastCode = code; lastTime = now;
+  beep();
+  send(code);
+}
+
+if (typeof ZXing === "undefined") {
+  statusEl.textContent = "Scanner-Bibliothek konnte nicht geladen werden (Internet am iPhone?).";
+} else {
+  const hints = new Map();
+  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.CODE_128]);
+  hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+  const reader = new ZXing.BrowserMultiFormatReader(hints, 150);
+  reader.decodeFromVideoDevice(null, "video", (result) => { if (result) onResult(result); })
+    .then(() => { statusEl.textContent = "Bereit – Barcode vor die Kamera halten"; })
+    .catch(e => { statusEl.textContent = "Kamera-Fehler: " + e.message; });
+}
+</script>
+</body>
+</html>
