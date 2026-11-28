@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key><string>Code128 Scanner</string>
+    <key>NSCameraUsageDescription</key><string>Die Kamera scannt Code-128-Barcodes.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>Die App sendet gescannte Barcodes an deinen Windows-PC im lokalen Netzwerk.</string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key><true/>
+        <key>NSAllowsLocalNetworking</key><true/>
+    </dict>
+</dict>
+</plist>
